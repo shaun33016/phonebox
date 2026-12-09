@@ -5230,6 +5230,8 @@ function renderControlSettings() {
     : [field(t('s.cd.audio'),c,'allowListening','checkbox')];
   root.append(...listen,listenField,field(t('s.cd.power'),c,'allowPower','checkbox'),field(t('s.cd.radioLogos'),c,'allowOnlineRadioLogos','checkbox'),
     field(t('s.cd.linuxLevels'),c,'linuxLevels','checkbox'),h('p',{class:'hint'},t('s.cd.linuxLevelsHint')));
+  // macOS records system audio only with its own switch, off by default (the tap asks macOS for System Audio Recording)
+  if(osName==='macos') root.append(field(t('s.cd.macSpectrum'),c,'macSpectrum','checkbox'),h('p',{class:'hint'},t('s.cd.macSpectrumHint')));
   // Spotify wants the redirect address when the app is created, before there is a Client ID: shown from the start (#914)
   const spotify=h('details',{id:'spotifyConn',ontoggle:()=>{spotifyOpen=spotify.open;}},h('summary',{},t('s.cd.spotifyConn')));
   spotify.open=spotifyOpen;

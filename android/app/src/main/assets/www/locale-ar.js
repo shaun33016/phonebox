@@ -1643,7 +1643,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "حالة حية وتسجيل مع المواقيت، والمشهد الحالي وأزرار المشهد؛ بدء / إيقاف وتبديل المشاهد من الهاتف (إذا كان مسموحاً به).",
       "Live endpoint audio meters.": "قياسات الصوت النهائية الحية.",
       "Live microphone, camera and recording indicators.": "مؤشرات الميكروفون والكاميرا والتسجيل الحية.",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "تحليل الطيف الحي للصوت الذي يلعبه الحاسوب: الشريط المجزأ مع سقوط القمم (Windows, Linux).",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "تحليل الطيف الحي للصوت الذي يلعبه الحاسوب: الشريط المجزأ مع سقوط القمم (Windows, Linux).",
       "Load countries first…": "تحميل البلدان أولا",
       "Lock and displays": "قفل وشاشات",
       "Lock the computer or switch its displays off.": "قف الحواسيب أو أطفئ شاشاتها.",

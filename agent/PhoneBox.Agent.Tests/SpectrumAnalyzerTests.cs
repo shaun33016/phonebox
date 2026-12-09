@@ -36,6 +36,26 @@ public sealed class SpectrumAnalyzerTests : IDisposable
             $"EXPECTED: intact spectrum, peak={expected.Max()} | ACTUAL: peak={actual.Max()}");
     }
 
+    [Theory]
+    [InlineData("rate 44100", 44100)]
+    [InlineData("rate 48000 ", 48000)]
+    [InlineData("rate 96000", 96000)]
+    [InlineData("rate 0", null)]
+    [InlineData("rate 1000000", null)]
+    [InlineData("rate abc", null)]
+    [InlineData("error tap refused (1)", null)]
+    [InlineData("", null)]
+    public void TapRateIsReadOnlyFromARateLine(string line, int? expected) =>
+        Assert.Equal(expected, SpectrumAnalyzer.ParseTapRate(line));
+
+    [Fact]
+    public void MacTapIsOnlyWantedWhenTheSettingIsOn()
+    {
+        // the setting is off by default, and macOS below 14.2 never starts the tap
+        Assert.Equal(OperatingSystem.IsMacOS() && OperatingSystem.IsMacOSVersionAtLeast(14, 2), SpectrumAnalyzer.MacSupported());
+        Assert.False(new ControlDeckConfig().MacSpectrum);
+    }
+
     [Fact]
     public void BassLandsInTheBassBars()
     {

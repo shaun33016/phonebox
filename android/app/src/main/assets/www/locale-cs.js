@@ -1608,7 +1608,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "Živý a nahrávací stav s časovači, aktuální scénou a tlačítky scény; start / stop a přepínání scén z telefonu (pokud je povoleno).",
       "Live endpoint audio meters.": "Živé koncové audio měřiče.",
       "Live microphone, camera and recording indicators.": "Živé mikrofon, kamera a indikátory nahrávání.",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "Živý spektrální analyzátor zvuku, který přehrává PC: segmentované pruhy s klesajícími špičkami ( Windows, Linux ).",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "Živý spektrální analyzátor zvuku, který přehrává PC: segmentované pruhy s klesajícími špičkami ( Windows, Linux ).",
       "Load countries first…": "Načíst země nejdříve…",
       "Lock and displays": "Zámek a displeje",
       "Lock the computer or switch its displays off.": "Zamkněte počítač nebo vypněte jeho displeje.",

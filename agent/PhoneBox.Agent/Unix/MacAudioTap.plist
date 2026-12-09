@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded in phonebox-audiotap (__TEXT,__info_plist): macOS shows the usage text when it asks for the permission. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>net.oxog.phonebox.audiotap</string>
+    <key>CFBundleName</key>
+    <string>PhoneBox</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>PhoneBox reads what this computer plays to draw the Spectrum bars on your phone. The sound is analysed in memory and never saved or sent.</string>
+</dict>
+</plist>

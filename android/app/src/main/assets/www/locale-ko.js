@@ -1608,7 +1608,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "타이머, 현재 장면 및 장면 버튼과 함께 라이브 및 녹화 상태; 시작 / 중지 및 전화에서 장면을 전환 (허용되는 경우).",
       "Live endpoint audio meters.": "라이브 엔드포인트 오디오 미터.",
       "Live microphone, camera and recording indicators.": "라이브 마이크, 카메라 및 녹화 지시자.",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "PC가 재생하는 소리의 라이브 스펙트럼 분석기: 피크 캡이 내려가는 세그먼트 바 ( Windows, Linux ).",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "PC가 재생하는 소리의 라이브 스펙트럼 분석기: 피크 캡이 내려가는 세그먼트 바 ( Windows, Linux ).",
       "Load countries first…": "국가 먼저로드...",
       "Lock and displays": "잠금 및 디스플레이",
       "Lock the computer or switch its displays off.": "컴퓨터를 잠그거나 디스플레이를 끄십시오.",

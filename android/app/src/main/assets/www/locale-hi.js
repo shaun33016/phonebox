@@ -1608,7 +1608,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "लाइव और टाइमर के साथ रिकॉर्डिंग स्थिति, वर्तमान दृश्य और दृश्य बटन; फोन से शुरू / रोकें और दृश्यों को स्विच करें (यदि अनुमति दी गई हो)।",
       "Live endpoint audio meters.": "ऑडियो-वीडियो के लिए लाइव एंडपॉइंट।",
       "Live microphone, camera and recording indicators.": "लाइव माइक्रोफोन, कैमरा और रिकॉर्डिंग संकेतक.",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "ध्वनि का लाइव स्पेक्ट्रम विश्लेषक जो पीसी बजा रहा है: गिरते शिखर कैप्स ( Windows, Linux ) के साथ विभाजित बार।",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "ध्वनि का लाइव स्पेक्ट्रम विश्लेषक जो पीसी बजा रहा है: गिरते शिखर कैप्स ( Windows, Linux ) के साथ विभाजित बार।",
       "Load countries first…": "देशों को पहले लोड करें...",
       "Lock and displays": "तालाबंद तथा प्रदर्शक",
       "Lock the computer or switch its displays off.": "कम्प्यूटर पर ताला लगाएँ या इसके डिस्प्ले को बंद करें.",

@@ -98,6 +98,25 @@
     <Exec Command="/usr/bin/clang -dynamiclib -O2 -fobjc-arc -fobjc-exceptions -fblocks -framework Foundation $(MacPasteboardArch) -o &quot;$(IntermediateOutputPath)libPhoneBoxMedia.dylib&quot; &quot;$(MacMediaSource)&quot;" />
   </Target>
 
+  <!-- Spectrum bars on macOS 14.2+: a helper executable (a Core Audio process tap), started by SpectrumAnalyzer like parec.
+       Its Info.plist is embedded so macOS can ask for System Audio Recording for it. Ad hoc signed here; releases sign it
+       with PhoneBox's certificate (.github/actions/sign-macos-agent), so the permission survives updates. It stays a loose
+       file next to the agent (ExcludeFromSingleFile): it is run, not loaded. -->
+  <Target Name="BuildMacAudioTap" Inputs="$(MSBuildProjectDirectory)/Unix/MacAudioTap.m;$(MSBuildProjectDirectory)/Unix/MacAudioTap.plist"
+          Outputs="$(IntermediateOutputPath)phonebox-audiotap" Condition="'$(MacMediaEnabled)' == 'true'">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="/usr/bin/clang -O2 -fobjc-arc -fobjc-exceptions -fblocks -mmacosx-version-min=11.0 -framework Foundation -framework CoreAudio $(MacPasteboardArch) -Wl,-sectcreate,__TEXT,__info_plist,&quot;$(MSBuildProjectDirectory)/Unix/MacAudioTap.plist&quot; -o &quot;$(IntermediateOutputPath)phonebox-audiotap&quot; &quot;$(MSBuildProjectDirectory)/Unix/MacAudioTap.m&quot;" />
+    <Exec Command="/usr/bin/codesign --force --sign - --identifier net.oxog.phonebox.audiotap &quot;$(IntermediateOutputPath)phonebox-audiotap&quot;" />
+  </Target>
+
+  <Target Name="IncludeMacAudioTap" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildMacAudioTap"
+          Condition="'$(MacMediaEnabled)' == 'true'">
+    <ItemGroup>
+      <None Include="$(IntermediateOutputPath)phonebox-audiotap" Link="phonebox-audiotap" ExcludeFromSingleFile="true"
+            CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="IncludeMacPasteboard" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildMacPasteboard"
           Condition="$([MSBuild]::IsOSPlatform('OSX'))">
     <ItemGroup>

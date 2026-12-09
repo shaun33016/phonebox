@@ -10,8 +10,9 @@ namespace PhoneBox.Agent;
 
 /// <summary>
 /// Live audio spectrum of what the computer is playing, for the "Spectrum bars" widget. Windows (WASAPI loopback
-/// of the default output device) and Linux (parec on the default output's monitor, on PipeWire, with "Show sound levels
-/// on Linux" on). Capture runs only while a panel shows the widget: every <see cref="Want"/> keeps it
+/// of the default output device), Linux (parec on the default output's monitor, on PipeWire, with "Show sound levels
+/// on Linux" on) and macOS 14.2+ (a Core Audio process tap in phonebox-audiotap, with "Spectrum bars on macOS" on).
+/// Capture runs only while a panel shows the widget: every <see cref="Want"/> keeps it
 /// going for a few seconds, and only when an enabled page has the widget. The audio never leaves this class; the phone
 /// gets 48 band levels per frame. Elsewhere it stays inactive.
 /// </summary>
@@ -451,7 +452,15 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
     // the same rules as the level meters (#792): the monitor is the source listed as "Monitor of Sink" of the default
     // output (never guessed from a name), and the capture carries node.dont-reconnect and node.dont-fallback, so it is
     // never moved or first linked to a microphone. KDE Plasma's tray shows it as microphone use, as it does the meters.
+    //
+    // macOS 14.2+: phonebox-audiotap (Unix/MacAudioTap.m), with "Spectrum bars on macOS" on: a private Core Audio process
+    // tap of everything the Mac plays, read the same way as parec (16-bit stereo on stdout). It says its sample rate on
+    // stderr ("rate 44100") and ends by itself when the default output changes, so the next ask starts it on the new one.
+    // The first start asks for the "System Audio Recording Only" permission; until it is given, no audio arrives and the
+    // widget shows silence. The Now playing source is Windows only: here the bars follow everything the Mac plays.
     internal const int LinuxRate = 48000;
+    internal const string MacTapName = "phonebox-audiotap";
+    private volatile int _rate = LinuxRate; // the capture's sample rate: parec's, or the one the tap reports
     private readonly Lock _gate = new();
     private readonly float[] _ring = new float[FftSize * 2];
     private readonly float[] _last = new float[FftSize];
@@ -523,11 +532,55 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
 
     private bool LinuxAllowed() => OperatingSystem.IsLinux() && config.Get().Controls.LinuxLevels;
 
+    /// <summary>macOS 14.2 or later (process taps) with "Spectrum bars on macOS" on.</summary>
+    private bool MacAllowed() => MacSupported() && config.Get().Controls.MacSpectrum;
+
+    internal static bool MacSupported() => OperatingSystem.IsMacOSVersionAtLeast(14, 2);
+
+    private bool Allowed() => LinuxAllowed() || MacAllowed();
+
+    /// <summary>For tests: starts the macOS tap and returns its process, or null when it can't.</summary>
+    internal Func<System.Diagnostics.Process?> StartTap { get; init; } = RunTap;
+
+    /// <summary>The helper next to the agent (inside PhoneBox.app it is in Contents/MacOS, beside the agent too).</summary>
+    internal static string MacTapPath() => Path.Combine(AppContext.BaseDirectory, MacTapName);
+
+    private static System.Diagnostics.Process? RunTap()
+    {
+        var path = MacTapPath();
+        if (!File.Exists(path)) return null;
+        var psi = new System.Diagnostics.ProcessStartInfo(path)
+        {
+            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = AppPaths.NeutralCwd,
+        };
+        return System.Diagnostics.Process.Start(psi);
+    }
+
+    /// <summary>
+    /// The tap's stderr: "rate &lt;Hz&gt;" sets the sample rate the bands are computed with; "error …" is logged once per
+    /// start (no permission yet shows no error, only silence). Anything else is ignored.
+    /// </summary>
+    internal void ReadTapStatus(TextReader reader)
+    {
+        string? line;
+        while ((line = reader.ReadLine()) is not null)
+        {
+            if (ParseTapRate(line) is { } rate) _rate = rate;
+            else if (line.StartsWith("error ", StringComparison.Ordinal)) log.LogInformation("spectrum: {Msg}", line[6..]);
+        }
+    }
+
+    /// <summary>The sample rate in a "rate 48000" line, or null for any other line or an implausible rate.</summary>
+    internal static int? ParseTapRate(string line) =>
+        line.StartsWith("rate ", StringComparison.Ordinal) && int.TryParse(line.AsSpan(5).Trim(), System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out var hz) && hz is >= 8000 and <= 384000 ? hz : null;
+
     private void Start()
     {
         lock (_gate)
         {
             if (_parec is not null || _disposed || _starting || Now < _retryAt) return;
+            if (OperatingSystem.IsMacOS()) { StartMacLocked(); return; }
             if (!LinuxAllowed()) { log.LogDebug("spectrum: on Linux it needs Show sound levels on Linux"); return; }
             _starting = true;
         }
@@ -563,6 +616,7 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
                 _parec = process;
                 _sink = target.Value.Sink;
                 _startedAt = Now;
+                _rate = LinuxRate;
                 _ = process.StandardError.ReadToEndAsync();
                 try
                 {
@@ -579,6 +633,47 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
                 _failing = true;
                 _retryAt = Now + PulseMeters.RetryMs;
             }
+        }
+    }
+
+    /// <summary>Starts the macOS tap under <c>_gate</c>; it needs no lookup first, unlike parec's monitor.</summary>
+    private void StartMacLocked()
+    {
+        if (!MacAllowed())
+        {
+            log.LogDebug(MacSupported() ? "spectrum: on macOS it needs Spectrum bars on macOS" : "spectrum: on macOS it needs macOS 14.2 or later");
+            return;
+        }
+        if (Now >= Interlocked.Read(ref _wantedUntil) || !Shown()) return;
+        try
+        {
+            var process = StartTap();
+            if (process is null)
+            {
+                if (!_failing) log.LogWarning("spectrum: {Tap} could not start (missing next to the agent?)", MacTapName);
+                _failing = true;
+                _retryAt = Now + PulseMeters.RetryMs;
+                return;
+            }
+            _parec = process;
+            _sink = null;
+            _startedAt = Now;
+            _rate = LinuxRate; // until the tap says its own
+            try
+            {
+                StartReader(() => ReadTapStatus(process.StandardError));
+                StartReader(() => Read(process));
+                _timer = new System.Threading.Timer(_ => Tick(), null, 0, 1000 / Fps);
+            }
+            catch { StopLocked(); throw; }
+            _failing = false;
+            log.LogInformation("spectrum: capture started (macOS process tap)");
+        }
+        catch (Exception ex)
+        {
+            if (!_failing) log.LogWarning("spectrum: cannot capture the output: {Msg}", ex.Message);
+            _failing = true;
+            _retryAt = Now + PulseMeters.RetryMs;
         }
     }
 
@@ -639,16 +734,16 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
         {
             var tick = ++_tickCount;
             var everySecond = tick % Fps == 0;
-            if (Now >= Interlocked.Read(ref _wantedUntil) || (everySecond && (!Shown() || !LinuxAllowed()))) { Stop(); return; }
-            // follow a new default output (speakers to headphones), as Windows does
-            if (tick % (Fps * SinkCheckSeconds) == 0 && Pactl(["get-default-sink"])?.Trim() is { Length: > 0 } sink && sink != _sink) { Stop("default output changed"); Start(); return; }
+            if (Now >= Interlocked.Read(ref _wantedUntil) || (everySecond && (!Shown() || !Allowed()))) { Stop(); return; }
+            // follow a new default output (speakers to headphones), as Windows does; on macOS the tap ends by itself then
+            if (OperatingSystem.IsLinux() && tick % (Fps * SinkCheckSeconds) == 0 && Pactl(["get-default-sink"])?.Trim() is { Length: > 0 } sink && sink != _sink) { Stop("default output changed"); Start(); return; }
             if (Now - Interlocked.Read(ref _lastAudio) > 250) { _frame = new int[Bands]; return; }
             lock (_ring)
             {
                 var start = (_ringPos - FftSize + _ring.Length) % _ring.Length;
                 for (var i = 0; i < FftSize; i++) _last[i] = _ring[(start + i) % _ring.Length];
             }
-            _frame = Analyze(_last, LinuxRate);
+            _frame = Analyze(_last, _rate);
         }
         catch (Exception ex) { log.LogDebug("spectrum: {Msg}", ex.Message); }
         finally { Interlocked.Exchange(ref _ticking, 0); }

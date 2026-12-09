@@ -1592,7 +1592,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "Starea de live și de înregistrare cu cronometre, scena curentă și butoane de scenă; pornește / oprește și schimbă scenele de pe telefon (dacă e permis).",
       "Live endpoint audio meters.": "Indicatoare live de nivel audio pentru dispozitive.",
       "Live microphone, camera and recording indicators.": "Indicatoare live pentru microfon, cameră și înregistrare.",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "Analizor de spectru live pentru sunetul redat de PC: bare segmentate cu vârfuri care cad (Windows, Linux).",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "Analizor de spectru live pentru sunetul redat de PC: bare segmentate cu vârfuri care cad (Windows, Linux).",
       "Load countries first…": "Încarcă mai întâi țările…",
       "Lock and displays": "Blocare și ecrane",
       "Lock the computer or switch its displays off.": "Blochează computerul sau stinge-i ecranele.",

@@ -23,6 +23,13 @@ public sealed class ControlDeckConfig
     /// </summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool LinuxListening { get; set; }
+    /// <summary>
+    /// "Spectrum bars on macOS" (14.2 and later), off by default: the bars read what the Mac plays through a Core Audio
+    /// process tap (phonebox-audiotap), which macOS asks to allow as System Audio Recording. Off, nothing starts the tap.
+    /// Windows and Linux ignore this. A hand-edited null reads as off.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool MacSpectrum { get; set; }
     public List<DeckAction> Actions { get; set; } = [];
     public List<DeckProfile> Profiles { get; set; } = [];
     public string? SpotifyToken { get; set; }

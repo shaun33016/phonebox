@@ -1608,7 +1608,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "實時和錄製狀態與計時器,目前場景和場景按鈕;開始/停止和切換的場景從手機(如果允許 ) 。",
       "Live endpoint audio meters.": "實時終端音訊計量器 。",
       "Live microphone, camera and recording indicators.": "實時麥克風 ， 攝影機和錄音指示器 。",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "電腦播放的聲音實時頻譜分析器: 分段棒與下降峰值帽 ( Windows, Linux ) 。",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "電腦播放的聲音實時頻譜分析器: 分段棒與下降峰值帽 ( Windows, Linux ) 。",
       "Load countries first…": "先載入國家",
       "Lock and displays": "鎖定和顯示",
       "Lock the computer or switch its displays off.": "鎖定電腦或關掉顯示器",

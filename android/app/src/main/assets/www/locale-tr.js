@@ -913,7 +913,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Live and recording state with timers, the current scene and scene buttons; start / stop and switch scenes from the phone (if allowed).": "Zamanlayıcılarla yayın ve kayıt durumu, geçerli sahne ve sahne düğmeleri; telefondan başlatın / durdurun ve sahne değiştirin (izin verildiyse).",
       "Live endpoint audio meters.": "Canlı çıkış cihazı ses göstergeleri.",
       "Live microphone, camera and recording indicators.": "Canlı mikrofon, kamera ve kayıt göstergeleri.",
-      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows and Linux).": "Bilgisayarda çalan sesin canlı spektrum analizörü: düşen tepe işaretli bölümlü çubuklar (Windows ve Linux).",
+      "Live spectrum analyzer of the sound the PC is playing: segmented bars with falling peak caps (Windows, Linux and macOS 14.2+).": "Bilgisayarda çalan sesin canlı spektrum analizörü: düşen tepe işaretli bölümlü çubuklar (Windows ve Linux).",
       "Load countries first…": "Önce ülkeleri yükleyin…",
       "Lock and displays": "Kilit ve ekranlar",
       "Lock the computer or switch its displays off.": "Bilgisayarı kilitleyin veya ekranlarını kapatın.",
